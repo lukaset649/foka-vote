@@ -18,7 +18,7 @@ export const E2E_DATABASE_URL =
 
 export const E2E_API_ENV = {
   NODE_ENV: 'test',
-  LOG_LEVEL: 'warn',
+  LOG_LEVEL: 'error',
   HOST: E2E_HOST,
   PORT: String(E2E_API_PORT),
   WEB_ORIGIN: E2E_WEB_URL,
