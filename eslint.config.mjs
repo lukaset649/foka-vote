@@ -52,6 +52,7 @@ export default [
         project: [
           './apps/*/tsconfig.json',
           './apps/api/tsconfig.test.json',
+          './apps/e2e/cypress/tsconfig.json',
           './packages/*/tsconfig.json',
         ],
         tsconfigRootDir: import.meta.dirname,

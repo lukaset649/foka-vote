@@ -34,3 +34,8 @@ yarn-error.log*
 .vscode/
 .idea/
 apps/api/src/generated
+
+# Cypress output
+apps/e2e/cypress/screenshots/
+apps/e2e/cypress/videos/
+apps/e2e/cypress/downloads/
