@@ -1,4 +1,6 @@
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { daysFromNow } from '../support/ui/dates';
+import { homePage } from '../support/ui/home-page';
+
 const COUNT = 12;
 
 function numbered(prefix: string, index: number): string {
@@ -6,14 +8,7 @@ function numbered(prefix: string, index: number): string {
 }
 
 function createdAt(index: number): Date {
-  return new Date(Date.now() - (COUNT - index + 1) * DAY_MS);
-}
-
-function otherContests() {
-  return cy
-    .findByRole('heading', { name: 'Wszystkie konkursy' })
-    .parent()
-    .find('li:has(a[href^="/contest/"])');
+  return daysFromNow(index - COUNT - 1);
 }
 
 function albums() {
@@ -44,19 +39,19 @@ describe('contest list', () => {
 
   it('keeps the page in the url across reloads and history', () => {
     cy.visit('/');
-    expectTitles(otherContests, 'Konkurs 12', 'Konkurs 03', 10);
+    expectTitles(homePage.otherContestItems, 'Konkurs 12', 'Konkurs 03', 10);
 
     cy.findByRole('button', { name: 'Strona 2' }).click();
     cy.location('search').should('eq', '?page=2');
-    expectTitles(otherContests, 'Konkurs 02', 'Konkurs 01', 2);
+    expectTitles(homePage.otherContestItems, 'Konkurs 02', 'Konkurs 01', 2);
 
     cy.reload();
-    expectTitles(otherContests, 'Konkurs 02', 'Konkurs 01', 2);
+    expectTitles(homePage.otherContestItems, 'Konkurs 02', 'Konkurs 01', 2);
     cy.findByRole('button', { name: 'Strona 2' }).should('have.attr', 'aria-current', 'page');
 
     cy.go('back');
     cy.location('search').should('eq', '');
-    expectTitles(otherContests, 'Konkurs 12', 'Konkurs 03', 10);
+    expectTitles(homePage.otherContestItems, 'Konkurs 12', 'Konkurs 03', 10);
   });
 
   it('keeps the sort order in the url and resets the page', () => {
@@ -64,11 +59,11 @@ describe('contest list', () => {
 
     cy.findByLabelText('Sortowanie').select('Nazwa A-Z');
     cy.location('search').should('eq', '?sort=title');
-    expectTitles(otherContests, 'Konkurs 01', 'Konkurs 10', 10);
+    expectTitles(homePage.otherContestItems, 'Konkurs 01', 'Konkurs 10', 10);
 
     cy.reload();
     cy.findByLabelText('Sortowanie').should('have.value', 'titleAsc');
-    expectTitles(otherContests, 'Konkurs 01', 'Konkurs 10', 10);
+    expectTitles(homePage.otherContestItems, 'Konkurs 01', 'Konkurs 10', 10);
   });
 
   it('keeps the search phrase in the url', () => {
@@ -76,12 +71,12 @@ describe('contest list', () => {
 
     cy.findByLabelText('Szukaj po nazwie').type('konkurs 11');
     cy.location('search').should('eq', '?q=konkurs+11');
-    expectTitles(otherContests, 'Konkurs 11', 'Konkurs 11', 1);
+    expectTitles(homePage.otherContestItems, 'Konkurs 11', 'Konkurs 11', 1);
     cy.findByRole('navigation', { name: 'Strony listy' }).should('not.exist');
 
     cy.reload();
     cy.findByLabelText('Szukaj po nazwie').should('have.value', 'konkurs 11');
-    expectTitles(otherContests, 'Konkurs 11', 'Konkurs 11', 1);
+    expectTitles(homePage.otherContestItems, 'Konkurs 11', 'Konkurs 11', 1);
 
     cy.findByLabelText('Szukaj po nazwie').clear().type('zima');
     cy.findByText('Brak wyników dla: zima').should('be.visible');
@@ -91,7 +86,7 @@ describe('contest list', () => {
     cy.visit('/?page=9');
 
     cy.location('search').should('eq', '?page=2');
-    expectTitles(otherContests, 'Konkurs 02', 'Konkurs 01', 2);
+    expectTitles(homePage.otherContestItems, 'Konkurs 02', 'Konkurs 01', 2);
   });
 });
 

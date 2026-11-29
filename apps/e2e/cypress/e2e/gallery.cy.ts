@@ -1,3 +1,6 @@
+import { accessGate } from '../support/ui/access-gate';
+import { uploadForm } from '../support/ui/upload-form';
+
 describe('gallery albums', () => {
   it('lets the admin create a protected album that visitors can add photos to', () => {
     cy.loginAsAdmin();
@@ -20,25 +23,15 @@ describe('gallery albums', () => {
 
     cy.findByRole('link', { name: 'Dodaj zdjęcia' }).click();
     cy.location('pathname').should('eq', '/gallery/spacer-po-gdansku/gate');
-    cy.findByLabelText('Kod dostępu do albumu').type('ZLYKOD');
-    cy.findByRole('button', { name: 'Wejdź' }).click();
-    cy.findByText('Nieprawidłowy kod dostępu').should('be.visible');
-    cy.findByLabelText('Kod dostępu do albumu').clear().type('MEWA2026');
-    cy.findByRole('button', { name: 'Wejdź' }).click();
+    accessGate.enter('ZLYKOD');
+    accessGate.expectInvalidCode();
+    accessGate.enter('MEWA2026');
 
     cy.location('pathname').should('eq', '/gallery/spacer-po-gdansku/add-photos');
-    cy.findByLabelText('Imię').type('Ewa');
-    cy.findByLabelText('Nazwisko').type('Lis');
-    cy.get('input[type="file"]').selectFile(
-      [
-        { contents: 'cypress/fixtures/photo.jpg', fileName: 'zuraw.jpg' },
-        { contents: 'cypress/fixtures/photo.jpg', fileName: 'molo.jpg' },
-      ],
-      { force: true },
-    );
-    cy.findByText('Wszystkie zdjęcia wysłane', { timeout: 20_000 }).should('be.visible');
-    cy.findAllByLabelText('Tytuł (opcjonalnie)').first().type('Żuraw');
-    cy.findByRole('checkbox').check();
+    uploadForm.fillAuthor('Ewa', 'Lis');
+    uploadForm.addPhotos(['zuraw.jpg', 'molo.jpg']);
+    uploadForm.setPhotoTitle(0, 'Żuraw');
+    uploadForm.acceptRules();
     cy.findByRole('button', { name: 'Dodaj zdjęcia' }).click();
 
     cy.location('pathname').should('eq', '/gallery/spacer-po-gdansku');

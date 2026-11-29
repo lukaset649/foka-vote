@@ -1,12 +1,5 @@
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function dateTimeLocal(offsetDays: number): string {
-  const date = new Date(Date.now() + offsetDays * DAY_MS);
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
-    date.getHours(),
-  )}:${pad(date.getMinutes())}`;
-}
+import { contestForm } from '../support/ui/contest-form';
+import { homePage } from '../support/ui/home-page';
 
 describe('admin login', () => {
   it('sends a visitor without a session to the login page', () => {
@@ -48,21 +41,19 @@ describe('contest form', () => {
 
     cy.findByLabelText('Tytuł').type('Jesienne światło');
     cy.findByLabelText('Opis').type('Zdjęcia z jesiennych spacerów');
-    cy.findByLabelText('Rozpoczęcie zgłoszeń').type(dateTimeLocal(-1));
-    cy.findByLabelText('Termin zgłoszeń').type(dateTimeLocal(6));
-    cy.findByLabelText('Rozpoczęcie głosowania').type(dateTimeLocal(7));
-    cy.findByLabelText('Zakończenie głosowania').type(dateTimeLocal(14));
+    contestForm.fillSchedule({
+      submissionStart: -1,
+      submissionDeadline: 6,
+      votingStart: 7,
+      votingEnd: 14,
+    });
     cy.findByRole('button', { name: 'Utwórz konkurs' }).click();
 
     cy.location('pathname').should('eq', '/admin/contests');
     cy.findByText('Jesienne światło').should('be.visible');
 
     cy.visit('/');
-    cy.findByRole('heading', { name: 'Aktualne' })
-      .parent()
-      .within(() => {
-        cy.findByText('Jesienne światło').should('be.visible');
-      });
+    homePage.currentContests().should('contain.text', 'Jesienne światło');
   });
 });
 
@@ -85,10 +76,12 @@ describe('contest topics', () => {
     cy.location('pathname').should('eq', '/admin/contests/new');
     cy.findByText(/Konkurs z wylosowanego tematu "Mgła nad rzeką"/).should('be.visible');
     cy.findByLabelText('Tytuł').should('have.value', 'Mgła nad rzeką');
-    cy.findByLabelText('Rozpoczęcie zgłoszeń').type(dateTimeLocal(1));
-    cy.findByLabelText('Termin zgłoszeń').type(dateTimeLocal(7));
-    cy.findByLabelText('Rozpoczęcie głosowania').type(dateTimeLocal(8));
-    cy.findByLabelText('Zakończenie głosowania').type(dateTimeLocal(15));
+    contestForm.fillSchedule({
+      submissionStart: 1,
+      submissionDeadline: 7,
+      votingStart: 8,
+      votingEnd: 15,
+    });
     cy.findByRole('button', { name: 'Utwórz konkurs' }).click();
 
     cy.location('pathname').should('eq', '/admin/contests');

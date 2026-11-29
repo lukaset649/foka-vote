@@ -13,5 +13,6 @@ npm run e2e:open          # same, with the interactive Cypress runner
 - `cypress/e2e/`: one spec per flow. Every test starts from empty tables (`db:reset` task in `cypress/support/e2e.ts`).
 - `cy.seed(factory, ...args)` creates rows with the API test factories (`apps/api/test/factories.ts`) through the `db:seed` task; dates come back as ISO strings.
 - `cy.loginAsAdmin()` logs in through the API once per spec (`cy.session`).
+- `cypress/support/ui/`: helpers for UI parts used by more than one spec (access gate, upload form, home page sections, contest schedule, dates). Plain functions imported by specs; `cy.*` commands are kept for infrastructure (`seed`, `loginAsAdmin`). Helpers used by one spec stay in that spec.
 - The UI language is forced to `pl`. Select by role, label and text (`@testing-library/cypress`), not by CSS classes.
 - `cypress/fixtures/photo.jpg` (1200x900) is the upload fixture.

@@ -1,3 +1,5 @@
+import { homePage } from '../support/ui/home-page';
+
 describe('home page', () => {
   it('lists running contests apart from the others', () => {
     cy.seed('createContest', { phase: 'SUBMISSIONS', title: 'Wiosna w mieście' });
@@ -5,16 +7,9 @@ describe('home page', () => {
 
     cy.visit('/');
 
-    cy.findByRole('heading', { name: 'Aktualne' })
-      .parent()
-      .within(() => {
-        cy.findByText('Wiosna w mieście').should('be.visible');
-      });
-    cy.findByRole('heading', { name: 'Wszystkie konkursy' })
-      .parent()
-      .within(() => {
-        cy.findByText('Zima nad morzem').should('be.visible');
-      });
+    homePage.currentContests().should('contain.text', 'Wiosna w mieście');
+    homePage.otherContests().should('contain.text', 'Zima nad morzem');
+    homePage.currentContests().should('not.contain.text', 'Zima nad morzem');
   });
 });
 

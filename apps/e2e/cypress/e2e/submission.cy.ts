@@ -1,3 +1,6 @@
+import { accessGate } from '../support/ui/access-gate';
+import { uploadForm } from '../support/ui/upload-form';
+
 const NICKNAME_PENDING = 'Przydzielanie…';
 
 function expectAssignedNickname(): Cypress.Chainable<string> {
@@ -25,12 +28,9 @@ describe('contest access code', () => {
     cy.location('pathname').should('eq', '/contest/nocne-miasto/gate');
     cy.findByRole('heading', { name: 'Wymagany kod dostępu' }).should('be.visible');
 
-    cy.findByLabelText('Kod dostępu').type('ZLYKOD');
-    cy.findByRole('button', { name: 'Wejdź' }).click();
-    cy.findByText('Nieprawidłowy kod dostępu').should('be.visible');
-
-    cy.findByLabelText('Kod dostępu').clear().type('FOKA2026');
-    cy.findByRole('button', { name: 'Wejdź' }).click();
+    accessGate.enter('ZLYKOD');
+    accessGate.expectInvalidCode();
+    accessGate.enter('FOKA2026');
 
     cy.location('pathname').should('eq', '/contest/nocne-miasto/submit');
     cy.findByRole('heading', { name: 'Zgłoś swoją pracę: Nocne miasto' }).should('be.visible');
@@ -61,23 +61,15 @@ describe('submission form', () => {
     cy.visit('/contest/wiosna/submit');
     expectAssignedNickname().as('nickname');
 
-    cy.findByLabelText('Imię').type('Anna');
-    cy.findByLabelText('Nazwisko').type('Nowak');
+    uploadForm.fillAuthor('Anna', 'Nowak');
     cy.findByLabelText('Opis (opcjonalnie)').type('Spacer o świcie');
 
-    cy.get('input[type="file"]').selectFile(
-      [
-        { contents: 'cypress/fixtures/photo.jpg', fileName: 'poranek.jpg' },
-        { contents: 'cypress/fixtures/photo.jpg', fileName: 'mgla.jpg' },
-      ],
-      { force: true },
-    );
+    uploadForm.addPhotos(['poranek.jpg', 'mgla.jpg']);
     cy.findByText('Zdjęcia: 2 z 3').should('be.visible');
-    cy.findByText('Wszystkie zdjęcia wysłane', { timeout: 20_000 }).should('be.visible');
     cy.findAllByText('Wysłane').should('have.length', 2);
 
-    cy.findAllByLabelText('Tytuł (opcjonalnie)').first().type('Poranek');
-    cy.findByRole('checkbox').check();
+    uploadForm.setPhotoTitle(0, 'Poranek');
+    uploadForm.acceptRules();
     cy.findByRole('button', { name: 'Przejdź do podglądu' }).click();
 
     cy.location('pathname').should('eq', '/contest/wiosna/submit/preview');
@@ -100,10 +92,8 @@ describe('submission form', () => {
   it('requires accepting the rules', () => {
     cy.visit('/contest/wiosna/submit');
     expectAssignedNickname();
-    cy.findByLabelText('Imię').type('Anna');
-    cy.findByLabelText('Nazwisko').type('Nowak');
-    cy.get('input[type="file"]').selectFile('cypress/fixtures/photo.jpg', { force: true });
-    cy.findByText('Wszystkie zdjęcia wysłane', { timeout: 20_000 }).should('be.visible');
+    uploadForm.fillAuthor('Anna', 'Nowak');
+    uploadForm.addPhotos(['photo.jpg']);
 
     cy.findByRole('button', { name: 'Przejdź do podglądu' }).click();
 
