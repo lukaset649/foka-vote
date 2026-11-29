@@ -10,7 +10,7 @@ export const TEST_ENV = {
   NODE_ENV: 'test',
   LOG_LEVEL: 'error',
   DATABASE_URL:
-    process.env.TEST_DATABASE_URL ??
+    process.env.TEST_DATABASE_URL ||
     'postgresql://foka:foka@localhost:5433/foka_vote_test?schema=public',
   ADMIN_PASSWORD_HASH: hashPassword(TEST_ADMIN_PASSWORD),
   COOKIE_SECRET: 'test-cookie-secret-that-is-at-least-32-characters-long',

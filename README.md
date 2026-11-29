@@ -49,6 +49,7 @@ npm run dev:web           # terminal 2
 - `npm run build`: build all workspaces (`shared` → `api` → `web`)
 - `npm run typecheck`: typecheck all workspaces
 - `npm test`: API tests, needs the `db` container ([details](apps/api/README.md#tests))
+- `npm run e2e` / `npm run e2e:open`: Cypress e2e tests, needs the `db` container ([details](apps/e2e/README.md))
 - `npm run lint` / `npm run lint:fix`: ESLint over the whole repo
 - `npm run format` / `npm run format:check`: Prettier over the whole repo
 
@@ -58,6 +59,7 @@ npm workspaces monorepo:
 
 - `apps/web` - React + Vite ([details](apps/web/README.md))
 - `apps/api` - Express + TypeScript + Prisma ([details](apps/api/README.md))
+- `apps/e2e` - Cypress e2e tests ([details](apps/e2e/README.md))
 - `packages/shared` - types shared between `web` and `api`
 
 ## Environment variables
