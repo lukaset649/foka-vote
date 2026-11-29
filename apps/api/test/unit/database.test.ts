@@ -34,4 +34,19 @@ describe('truncateAllTables', () => {
     expect(queryRaw).toHaveBeenCalledTimes(2);
     expect(executeRawUnsafe).toHaveBeenCalledTimes(1);
   });
+
+  it('lists the tables again while the schema is still empty', async () => {
+    const queryRaw = vi
+      .fn()
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([{ tablename: 'Contest' }]);
+    const { client, executeRawUnsafe } = fakeClient(queryRaw);
+
+    await truncateAllTables(client);
+    expect(executeRawUnsafe).not.toHaveBeenCalled();
+
+    await truncateAllTables(client);
+    expect(queryRaw).toHaveBeenCalledTimes(2);
+    expect(executeRawUnsafe).toHaveBeenCalledTimes(1);
+  });
 });
