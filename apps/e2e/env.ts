@@ -13,7 +13,7 @@ export const E2E_ADMIN_PASSWORD = 'e2e-admin-password';
 export const E2E_UPLOADS_DIR = path.join(os.tmpdir(), 'foka-vote-e2e', 'uploads');
 
 export const E2E_DATABASE_URL =
-  process.env.E2E_DATABASE_URL ??
+  process.env.E2E_DATABASE_URL ||
   'postgresql://foka:foka@localhost:5433/foka_vote_e2e?schema=public';
 
 export const E2E_API_ENV = {
