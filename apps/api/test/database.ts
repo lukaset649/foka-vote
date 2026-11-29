@@ -19,6 +19,7 @@ export async function truncateAllTables(prisma: PrismaClient): Promise<void> {
   if (!statement) {
     statement = buildTruncateStatement(prisma);
     truncateStatements.set(prisma, statement);
+    void statement.catch(() => truncateStatements.delete(prisma));
   }
   const sql = await statement;
   if (sql !== null) {
