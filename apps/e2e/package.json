@@ -7,8 +7,8 @@
     "start:web": "tsx scripts/start-web.ts",
     "cypress:run": "cypress run",
     "cypress:open": "cypress open",
-    "e2e": "start-server-and-test start:api http-get://127.0.0.1:3100/api/health start:web http-get://127.0.0.1:5174 cypress:run",
-    "e2e:open": "start-server-and-test start:api http-get://127.0.0.1:3100/api/health start:web http-get://127.0.0.1:5174 cypress:open",
+    "e2e": "tsx scripts/e2e.ts run",
+    "e2e:open": "tsx scripts/e2e.ts open",
     "typecheck": "tsc -p tsconfig.json && tsc -p cypress/tsconfig.json"
   },
   "devDependencies": {
