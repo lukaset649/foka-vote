@@ -73,7 +73,6 @@ jobs:
           key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - run: npm ci
-      - run: npx cypress install
       - run: npm run prisma:generate -w apps/api
       - run: npm run build -w packages/shared
       - run: npm run e2e
