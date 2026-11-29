@@ -23,6 +23,7 @@ jobs:
           --health-retries 10
     env:
       TEST_DATABASE_URL: postgresql://foka:foka@localhost:5432/foka_vote_test?schema=public
+      CYPRESS_INSTALL_BINARY: 0
     steps:
       - uses: actions/checkout@v7
 
