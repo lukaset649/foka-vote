@@ -6,13 +6,18 @@ export interface ValidationIssue {
   message: string;
 }
 
+export function maxLengthMessage(maxLength: number): string {
+  return `must be at most ${maxLength} characters long`;
+}
+
 export const requiredText = z.string().trim().min(1, 'must not be empty');
 
-export const optionalText = z
-  .string()
-  .trim()
-  .transform((value) => (value === '' ? null : value))
-  .nullish();
+export function optionalText(maxLength?: number) {
+  const text = z.string().trim();
+  return (maxLength === undefined ? text : text.max(maxLength, maxLengthMessage(maxLength)))
+    .transform((value) => (value === '' ? null : value))
+    .nullish();
+}
 
 export const accessCode = z
   .string()

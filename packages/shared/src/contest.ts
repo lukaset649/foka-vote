@@ -32,7 +32,7 @@ export interface AdminContestDto extends ContestDto {
 export const createContestSchema = z.object({
   title: requiredText,
   slug: optionalSlug,
-  description: optionalText,
+  description: optionalText(),
   submissionStart: isoDateTime,
   submissionDeadline: isoDateTime,
   votingStart: isoDateTime,

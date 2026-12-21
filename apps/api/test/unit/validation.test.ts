@@ -55,11 +55,16 @@ describe('optionalText', () => {
     [null, null],
     [undefined, undefined],
   ])('turns %j into %j', (value, expected) => {
-    expect(optionalText.parse(value)).toBe(expected);
+    expect(optionalText().parse(value)).toBe(expected);
   });
 
   it('rejects a non-string', () => {
-    expect(optionalText.safeParse(1).success).toBe(false);
+    expect(optionalText().safeParse(1).success).toBe(false);
+  });
+
+  it('checks the length after trimming', () => {
+    expect(optionalText(3).parse(' abc ')).toBe('abc');
+    expect(optionalText(3).safeParse('abcd').success).toBe(false);
   });
 });
 
