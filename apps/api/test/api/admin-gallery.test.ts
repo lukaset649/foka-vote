@@ -120,6 +120,7 @@ describe('POST /api/admin/gallery/albums', () => {
     ],
     ['a non-string title', { title: 1 }],
     ['a non-string access code', { title: 'Lato', accessCode: 1 }],
+    ['a blank access code', { title: 'Lato', accessCode: '   ' }],
     ['a body that is not an object', ['Lato']],
   ])('rejects %s', async (_case, body) => {
     const admin = await loginAsAdmin();
@@ -171,6 +172,7 @@ describe('PATCH /api/admin/gallery/albums/:id', () => {
   it.each([
     ['a blank title', { title: ' ' }],
     ['a non-string description', { description: 1 }],
+    ['a blank access code', { accessCode: '   ' }],
     ['a body that is not an object', ['Zima']],
   ])('rejects %s', async (_case, body) => {
     const admin = await loginAsAdmin();
