@@ -241,18 +241,6 @@ export async function listGalleryAlbums(
   });
 }
 
-export function assertValidAlbumInput(title: string, description: string): void {
-  if (title.length === 0) {
-    throw badRequest('title is required');
-  }
-  if (title.length > MAX_ALBUM_TITLE_LENGTH) {
-    throw badRequest(`title must be at most ${MAX_ALBUM_TITLE_LENGTH} characters long`);
-  }
-  if (description.length > MAX_ALBUM_DESCRIPTION_LENGTH) {
-    throw badRequest(`description must be at most ${MAX_ALBUM_DESCRIPTION_LENGTH} characters long`);
-  }
-}
-
 export function assertValidPhotoCaption(title: string | null, description: string | null): void {
   if (title !== null && title.length > MAX_ALBUM_TITLE_LENGTH) {
     throw badRequest(`photo title must be at most ${MAX_ALBUM_TITLE_LENGTH} characters long`);

@@ -1,4 +1,7 @@
+import { z } from 'zod';
+import { MAX_ALBUM_DESCRIPTION_LENGTH, MAX_ALBUM_TITLE_LENGTH } from './constants.js';
 import type { SubmissionPhotoDto } from './upload.js';
+import { accessCode, maxLengthMessage, optionalText, requiredText } from './validation.js';
 
 export type AlbumKind = 'CONTEST' | 'STANDALONE';
 
@@ -61,13 +64,20 @@ export interface AlbumDetailDto {
   submissions: AlbumSubmissionDto[];
 }
 
-export interface CreateAlbumDto {
-  title: string;
-  description?: string;
-  accessCode?: string;
-}
+export const createAlbumSchema = z.object({
+  title: requiredText.max(MAX_ALBUM_TITLE_LENGTH, maxLengthMessage(MAX_ALBUM_TITLE_LENGTH)),
+  description: optionalText(MAX_ALBUM_DESCRIPTION_LENGTH),
+  accessCode,
+});
 
-export type UpdateAlbumDto = Partial<CreateAlbumDto>;
+export const updateAlbumSchema = createAlbumSchema.partial();
+
+export type CreateAlbumDto = z.infer<typeof createAlbumSchema>;
+export type UpdateAlbumDto = z.infer<typeof updateAlbumSchema>;
+
+export const albumVisibilitySchema = z.object({ hidden: z.boolean() });
+
+export type AlbumVisibilityDto = z.infer<typeof albumVisibilitySchema>;
 
 export interface CreateAlbumSubmissionDto {
   firstName: string;
@@ -95,9 +105,11 @@ export interface AdminAlbumPhotoDto extends AlbumPhotoDto {
   rulesAcceptedAt: string;
 }
 
-export interface UpdateAlbumPhotoDto {
-  title?: string;
-  description?: string;
-}
+export const updateAlbumPhotoSchema = z.object({
+  title: optionalText(MAX_ALBUM_TITLE_LENGTH),
+  description: optionalText(MAX_ALBUM_DESCRIPTION_LENGTH),
+});
+
+export type UpdateAlbumPhotoDto = z.infer<typeof updateAlbumPhotoSchema>;
 
 /** Admin-only: the gallery access code is never exposed through the public API. */

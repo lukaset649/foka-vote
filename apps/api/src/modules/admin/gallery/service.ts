@@ -14,12 +14,7 @@ import { prisma } from '../../../lib/prisma.js';
 import { pendingUploadPaths } from '../../../lib/pending-uploads.js';
 import { mediaUrl, removeStoredFiles } from '../../../lib/storage.js';
 import type { AlbumPhotoWithSubmission } from '../../gallery/service.js';
-import {
-  assertValidAlbumInput,
-  assertValidPhotoCaption,
-  paginateAlbums,
-  toAlbumPhotoDto,
-} from '../../gallery/service.js';
+import { paginateAlbums, toAlbumPhotoDto } from '../../gallery/service.js';
 
 const FALLBACK_ALBUM_SLUG = 'album';
 
@@ -200,17 +195,12 @@ async function pickAlbumSlug(title: string): Promise<string> {
 }
 
 export async function createAdminAlbum(input: CreateAlbumDto): Promise<AdminAlbumDto> {
-  const title = input.title.trim();
-  const description = input.description?.trim() ?? '';
-  const accessCode = input.accessCode?.trim() ?? '';
-  assertValidAlbumInput(title, description);
-
   const album = await prisma.album.create({
     data: {
-      slug: await pickAlbumSlug(title),
-      title,
-      description: description.length > 0 ? description : null,
-      accessCode: accessCode.length > 0 ? accessCode : null,
+      slug: await pickAlbumSlug(input.title),
+      title: input.title,
+      description: input.description ?? null,
+      accessCode: input.accessCode ?? null,
     },
   });
 
@@ -223,20 +213,13 @@ export async function updateAdminAlbum(id: string, input: UpdateAlbumDto): Promi
     throw notFound('Album not found');
   }
 
-  const title = input.title === undefined ? existing.title : input.title.trim();
-  const description =
-    input.description === undefined ? (existing.description ?? '') : input.description.trim();
-  const accessCode =
-    input.accessCode === undefined ? (existing.accessCode ?? '') : input.accessCode.trim();
-  assertValidAlbumInput(title, description);
-
   // The slug is left untouched on purpose: links to the album are already in the wild.
   await prisma.album.update({
     where: { id },
     data: {
-      title,
-      description: description.length > 0 ? description : null,
-      accessCode: accessCode.length > 0 ? accessCode : null,
+      title: input.title ?? existing.title,
+      description: input.description !== undefined ? input.description : existing.description,
+      accessCode: input.accessCode !== undefined ? input.accessCode : existing.accessCode,
     },
   });
 
@@ -336,14 +319,12 @@ export async function updateAdminAlbumPhoto(
 ): Promise<AdminAlbumPhotoDto> {
   const existing = await findAlbumPhoto(albumId, photoId);
 
-  const title = input.title === undefined ? existing.title : input.title.trim() || null;
-  const description =
-    input.description === undefined ? existing.description : input.description.trim() || null;
-  assertValidPhotoCaption(title, description);
-
   const photo = await prisma.albumPhoto.update({
     where: { id: photoId },
-    data: { title, description },
+    data: {
+      title: input.title !== undefined ? input.title : existing.title,
+      description: input.description !== undefined ? input.description : existing.description,
+    },
     include: { submission: true },
   });
   return toAdminAlbumPhotoDto(photo);
