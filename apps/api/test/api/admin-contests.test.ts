@@ -146,6 +146,9 @@ describe('POST /api/admin/contests', () => {
   it.each([
     ['an invalid date', { votingEnd: 'not-a-date' }],
     ['an empty date', { votingEnd: '' }],
+    ['a year instead of a date', { votingEnd: '2030' }],
+    ['a date in words', { votingEnd: 'March 7, 2030' }],
+    ['a date without a time', { votingEnd: '2030-03-07' }],
     ['a start equal to the deadline', { submissionDeadline: daysFromNow(1) }],
     ['a deadline after the voting start', { submissionDeadline: daysFromNow(3.5) }],
     ['a voting start equal to the voting end', { votingEnd: daysFromNow(3) }],
@@ -438,6 +441,7 @@ describe('PATCH /api/admin/contests/:id', () => {
     ['dates out of order combined with the stored ones', { votingEnd: daysFromNow(-10) }],
     ['an invalid date', { votingStart: 'not-a-date' }],
     ['an empty date', { votingEnd: '' }],
+    ['a date that is not ISO 8601', { votingEnd: 'March 7, 2030' }],
     ['an artwork limit out of range', { maxArtworksPerSubmission: 0 }],
     ['an empty title', { title: '' }],
     ['a non-string title', { title: 123 }],
