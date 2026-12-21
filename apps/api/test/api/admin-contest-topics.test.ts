@@ -1,4 +1,8 @@
-import { MAX_CONTEST_TOPIC_TITLE_LENGTH, type ContestTopicDto } from '@foka-vote/shared';
+import {
+  MAX_CONTEST_TOPIC_TITLE_LENGTH,
+  type ContestTopicDto,
+  type ErrorResponseBody,
+} from '@foka-vote/shared';
 import type { Agent } from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../../src/lib/prisma.js';
@@ -63,6 +67,12 @@ describe('POST /api/admin/contest-topics', () => {
     const response = await admin.post('/api/admin/contest-topics').send(body).expect(400);
 
     expect(errorCode(response)).toBe('VALIDATION_FAILED');
+  });
+
+  it('lists the invalid fields in the error details', async () => {
+    const response = await admin.post('/api/admin/contest-topics').send({ title: 1 }).expect(400);
+
+    expect((response.body as ErrorResponseBody).error.details).toMatchObject([{ path: 'title' }]);
   });
 
   it('rejects a duplicate that differs only in case and spacing', async () => {

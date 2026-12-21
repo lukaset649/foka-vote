@@ -1,7 +1,6 @@
-import { MAX_CONTEST_TOPIC_TITLE_LENGTH } from '@foka-vote/shared';
 import type { ContestTopicDto, SaveContestTopicDto } from '@foka-vote/shared';
 import type { ContestTopic } from '../../../generated/prisma/client.js';
-import { badRequest, conflict, notFound } from '../../../errors/app-error.js';
+import { conflict, notFound } from '../../../errors/app-error.js';
 import { isUniqueConstraintError, prisma } from '../../../lib/prisma.js';
 
 function toContestTopicDto(topic: ContestTopic): ContestTopicDto {
@@ -10,17 +9,6 @@ function toContestTopicDto(topic: ContestTopic): ContestTopicDto {
     title: topic.title,
     createdAt: topic.createdAt.toISOString(),
   };
-}
-
-function normalizeTitle(title: string): string {
-  const trimmed = title.trim().replace(/\s+/g, ' ');
-  if (trimmed.length === 0) {
-    throw badRequest('title must not be empty');
-  }
-  if (trimmed.length > MAX_CONTEST_TOPIC_TITLE_LENGTH) {
-    throw badRequest(`title must be at most ${MAX_CONTEST_TOPIC_TITLE_LENGTH} characters`);
-  }
-  return trimmed;
 }
 
 function duplicateTitle(title: string) {
@@ -66,7 +54,7 @@ export async function listContestTopics(): Promise<ContestTopicDto[]> {
 }
 
 export async function createContestTopic(input: SaveContestTopicDto): Promise<ContestTopicDto> {
-  const title = normalizeTitle(input.title);
+  const { title } = input;
   await ensureUniqueTitle(title);
 
   const topic = await saveTopic(title, () => prisma.contestTopic.create({ data: { title } }));
@@ -78,7 +66,7 @@ export async function updateContestTopic(
   input: SaveContestTopicDto,
 ): Promise<ContestTopicDto> {
   await requireTopic(id);
-  const title = normalizeTitle(input.title);
+  const { title } = input;
   await ensureUniqueTitle(title, id);
 
   const topic = await saveTopic(title, () =>
