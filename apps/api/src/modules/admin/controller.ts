@@ -1,6 +1,8 @@
 import type { Request, Response } from 'express';
+import { adminLoginSchema } from '@foka-vote/shared';
 import { isProduction } from '../../config/env.js';
-import { badRequest, unauthorized } from '../../errors/app-error.js';
+import { unauthorized } from '../../errors/app-error.js';
+import { parseInput } from '../../lib/validation.js';
 import {
   ADMIN_SESSION_COOKIE_NAME,
   ADMIN_SESSION_MAX_AGE_MS,
@@ -8,11 +10,7 @@ import {
 } from './service.js';
 
 export function login(request: Request, response: Response): void {
-  const { password } = request.body as { password?: unknown };
-
-  if (typeof password !== 'string' || password.length === 0) {
-    throw badRequest('Password is required');
-  }
+  const { password } = parseInput(adminLoginSchema, request.body);
 
   if (!verifyAdminPassword(password)) {
     throw unauthorized('Invalid password');
